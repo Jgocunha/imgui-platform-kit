@@ -1,40 +1,84 @@
 @echo off
+:: Installs build\x64-release and build\x64-debug to the prefix build.bat configured
+:: (C:\Program Files\imgui-platform-kit by default). Pass "release" or "debug" to install
+:: only that one; with no argument it installs both.
+::
+:: Wrapped as a subroutine so every exit /b returns here: the script's exit code is then
+:: always the install's, and a double-clicked window pauses before closing so an error
+:: stays readable. The pause is skipped when CI is set, and after handing the install to
+:: an elevated window, which pauses itself.
+set "INSTALL_SELF=%~f0"
+set "INSTALL_NO_PAUSE="
+call :main %*
+set "EXITCODE=%ERRORLEVEL%"
+if not defined CI if not defined INSTALL_NO_PAUSE (
+    echo.
+    pause
+)
+exit /b %EXITCODE%
 
-:: BatchGotAdmin
-:-------------------------------------
-REM  --> Check for permissions
-    IF "%PROCESSOR_ARCHITECTURE%" EQU "amd64" (
->nul 2>&1 "%SYSTEMROOT%\SysWOW64\cacls.exe" "%SYSTEMROOT%\SysWOW64\config\system"
-) ELSE (
->nul 2>&1 "%SYSTEMROOT%\system32\cacls.exe" "%SYSTEMROOT%\system32\config\system"
+:main
+setlocal EnableDelayedExpansion
+set "PROJECT_ROOT=%~dp0"
+set "PROJECT_ROOT=%PROJECT_ROOT:~0,-1%"
+
+set "CONFIG=%~1"
+if not defined CONFIG set "CONFIG=all"
+if /i not "%CONFIG%"=="all" if /i not "%CONFIG%"=="release" if /i not "%CONFIG%"=="debug" (
+    echo ERROR: unknown install configuration "%CONFIG%" ^(expected "release", "debug", or no argument for both^).
+    exit /b 1
+)
+set "TREES="
+if /i not "%CONFIG%"=="debug" set "TREES=!TREES! Release:x64-release"
+if /i not "%CONFIG%"=="release" set "TREES=!TREES! Debug:x64-debug"
+
+:: Check the builds exist before asking for administrator rights.
+for %%T in (%TREES%) do for /f "tokens=1,2 delims=:" %%C in ("%%T") do (
+    if not exist "%PROJECT_ROOT%\build\%%D\CMakeCache.txt" (
+        echo ERROR: build\%%D has not been built. Run build.bat %~1 first.
+        exit /b 1
+    )
 )
 
-REM --> If error flag set, we do not have admin.
-if '%errorlevel%' NEQ '0' (
-    echo Requesting administrative privileges...
-    goto UACPrompt
-) else ( goto gotAdmin )
+:: The default install prefix is under Program Files, which needs administrator rights.
+fltmc >nul 2>&1
+if errorlevel 1 goto :elevate
 
-:UACPrompt
-    echo Set UAC = CreateObject^("Shell.Application"^) > "%temp%\getadmin.vbs"
-    set params= %*
-    echo UAC.ShellExecute "cmd.exe", "/c ""%~s0"" %params:"=""%", "", "runas", 1 >> "%temp%\getadmin.vbs"
-
-    "%temp%\getadmin.vbs"
-    del "%temp%\getadmin.vbs"
-    exit /B
-
-:gotAdmin
-    pushd "%CD%"
-    CD /D "%~dp0"
-:--------------------------------------  
-set PROJECT_ROOT=%CD%
-
-:: Install x64-release configuration
-cmake --build "%PROJECT_ROOT%\build\x64-release" --config Release --target install
-
-:: Install x64-debug configuration
-cmake --build "%PROJECT_ROOT%\build\x64-debug" --config Debug --target install
-
-pause
+for %%T in (%TREES%) do for /f "tokens=1,2 delims=:" %%C in ("%%T") do (
+    call :install_tree %%C "%PROJECT_ROOT%\build\%%D"
+    if errorlevel 1 exit /b 1
+)
 exit /b 0
+
+:: Installs one tree with the cmake that configured it, which is not necessarily the one
+:: on PATH: build.bat runs inside a Visual Studio environment whose cmake comes first.
+:install_tree
+set "TREE_CONFIG=%~1"
+set "TREE=%~2"
+set "TREE_CMAKE="
+set "TREE_PREFIX="
+for /f "usebackq tokens=1,* delims==" %%A in (`findstr /b /c:"CMAKE_COMMAND:" "!TREE!\CMakeCache.txt"`) do set "TREE_CMAKE=%%B"
+for /f "usebackq tokens=1,* delims==" %%A in (`findstr /b /c:"CMAKE_INSTALL_PREFIX:" "!TREE!\CMakeCache.txt"`) do set "TREE_PREFIX=%%B"
+if not defined TREE_CMAKE set "TREE_CMAKE=cmake"
+if not exist "!TREE_CMAKE!" set "TREE_CMAKE=cmake"
+echo Installing !TREE! ^(!TREE_CONFIG!^) to !TREE_PREFIX!...
+"!TREE_CMAKE!" --install "!TREE!" --config !TREE_CONFIG!
+if errorlevel 1 (
+    echo ERROR: installing !TREE! failed.
+    exit /b 1
+)
+exit /b 0
+
+:: Runs this script again in an elevated window and waits for it, so the exit code is the
+:: install's. Under CI there is nobody to answer the UAC prompt, so it stops instead.
+:elevate
+if defined CI (
+    echo ERROR: installing needs administrator rights.
+    exit /b 1
+)
+echo Requesting administrative privileges...
+set "INSTALL_ARGS=%*"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$q = [char]34; $cmdArgs = '/c ' + $q + $q + $env:INSTALL_SELF + $q + ' ' + $env:INSTALL_ARGS + $q; try { $p = Start-Process -FilePath $env:ComSpec -ArgumentList $cmdArgs -Verb RunAs -Wait -PassThru } catch { Write-Host 'ERROR: administrative privileges were not granted.'; exit 1 }; exit $p.ExitCode"
+set "RC=%ERRORLEVEL%"
+if not "%RC%"=="0" echo ERROR: the elevated install exited with code %RC%.
+endlocal & set "INSTALL_NO_PAUSE=1" & exit /b %RC%

@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `build.bat` can build with any installed Visual Studio. The new `vs-env.bat` lists the installs that have the C++ x64 tools and uses `VS_INSTALL_PATH` (an installation folder), `VS_VERSION` (`17` for Visual Studio 2022, `18` for Visual Studio 2026), the x64 developer prompt it was started from, the install an existing build tree was configured with, or else the newest install. `build.bat` also takes `release` or `debug` to build only that configuration.
+
+### Changed
+- `build.bat` uses the Ninja Multi-Config generator instead of `Visual Studio 17 2022`, keeping the `build\x64-release\Release\` layout. A tree configured by the old generator is reconfigured automatically, keeping its `vcpkg_installed`. It no longer runs `vcpkg integrate install`, which changed the machine's MSBuild integration and is not needed by CMake.
+
 ### Fixed
+- `build.bat` failed on machines with Visual Studio 2026: it always compiled with Visual Studio 2022, while vcpkg built the dependencies with the newest install, so the example and tests failed to link (`unresolved external symbol __std_rotate`). vcpkg now builds them with the same install as the project, through `VCPKG_VISUAL_STUDIO_PATH`.
+- `build.bat` only worked when run from the `imgui-platform-kit` folder; it now finds the project from its own location.
+- The install prefix is `C:\Program Files\imgui-platform-kit` again: with Ninja, CMake's default would be `C:\Program Files (x86)`. `IMGUI_PLATFORM_KIT_INSTALL_PREFIX` overrides it.
+- `install.bat` always exited with 0: it ignored a failed install, and when it was not elevated it returned as soon as the UAC prompt opened. It now waits for the elevated install and exits with its code, fails when the prompt is declined, stops before prompting when a selected tree has not been built, and fails instead of prompting under `CI`. It takes `release` or `debug` like `build.bat`.
 - On Linux and macOS, `UserInterface::initialize()` now throws `std::runtime_error` when GLFW cannot be initialized (`"Failed to initialize GLFW."`) or cannot create the window (`"Failed to create the GLFW window."`). It used to return with no window and no ImGui context, so the next `render()` segfaulted on the null window. This crashed dynamic-neural-field-composer's headless example smoke-run whenever the X connection was refused.
 
 ---
