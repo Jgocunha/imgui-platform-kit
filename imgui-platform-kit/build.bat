@@ -36,16 +36,18 @@ set "TREES="
 if /i not "%CONFIG%"=="debug" set TREES=!TREES! "%PROJECT_ROOT%\build\x64-release"
 if /i not "%CONFIG%"=="release" set TREES=!TREES! "%PROJECT_ROOT%\build\x64-debug"
 
+:: Pick the Visual Studio, load its x64 tools and point vcpkg at the same install, so the
+:: project and its vcpkg ports are compiled by one toolset. See vs-env.bat for how it is
+:: chosen: VS_INSTALL_PATH, VS_VERSION, a developer prompt, an existing tree, or the newest.
+:: It runs before the generator reset below, which deletes the cache it reads a tree's
+:: install from.
+call "%PROJECT_ROOT%\vs-env.bat" %TREES%
+if errorlevel 1 exit /b 1
+
 :: Trees configured by the earlier Visual Studio generator are reconfigured for Ninja.
 :: Only CMake's own files go; vcpkg_installed stays, so the dependencies are not rebuilt
 :: unless the compiler changed.
 for %%T in (%TREES%) do call :reset_if_other_generator "%%~T"
-
-:: Pick the Visual Studio, load its x64 tools and point vcpkg at the same install, so the
-:: project and its vcpkg ports are compiled by one toolset. See vs-env.bat for how it is
-:: chosen: VS_INSTALL_PATH, VS_VERSION, a developer prompt, an existing tree, or the newest.
-call "%PROJECT_ROOT%\vs-env.bat" %TREES%
-if errorlevel 1 exit /b 1
 
 :: Install into the 64-bit Program Files. CMake picks the default prefix before it knows
 :: the target is 64-bit, so with Ninja it would otherwise be "Program Files (x86)".
