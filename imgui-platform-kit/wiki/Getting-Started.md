@@ -56,6 +56,8 @@ cd imgui-platform-kit
 build.bat
 ```
 
+`build.bat` uses the newest Visual Studio with the C++ x64 tools, and vcpkg builds the dependencies with the same one. To use another install, set `VS_VERSION` (`17` for Visual Studio 2022, `18` for Visual Studio 2026) or `VS_INSTALL_PATH` (its installation folder) first, or run it from an x64 developer prompt. A build tree keeps the install it was configured with; delete it to switch.
+
 **Linux:**
 ```bash
 cd imgui-platform-kit

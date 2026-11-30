@@ -68,6 +68,8 @@ Included in the project are platform-specific build and install scripts to simpl
 - **Build scripts**: Compile the project. Its dependencies are declared in [`imgui-platform-kit/vcpkg.json`](imgui-platform-kit/vcpkg.json) and installed by CMake on the first configure, at the versions pinned there by `builtin-baseline`.
 - **Install scripts**: Install the built library to a specified location using CMake.
 
+**Windows note:** `build.bat` builds with Ninja and the newest Visual Studio that has the C++ x64 tools, and has vcpkg build the dependencies with that same install. Set `VS_VERSION` (`17` for Visual Studio 2022, `18` for Visual Studio 2026) or `VS_INSTALL_PATH` (an installation folder) to use another one, or run it from an x64 developer prompt. Pass `release` or `debug` to build only that configuration. `install.bat` installs to `C:\Program Files\imgui-platform-kit` unless `IMGUI_PLATFORM_KIT_INSTALL_PREFIX` was set for the build, and asks for elevation through UAC when it needs it.
+
 If you built the kit before 2.1.0, delete your `build/` directory first. A build tree
 configured before `vcpkg.json` existed has vcpkg's classic mode cached, and keeps skipping
 the manifest install on every later configure.
