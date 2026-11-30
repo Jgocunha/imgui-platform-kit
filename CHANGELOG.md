@@ -8,12 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `install.sh` installs on macOS too: it picks the build tree of the platform it runs on, `build/linux-release/` or `build/macos-release/`.
 - `build.bat` can build with any installed Visual Studio. The new `vs-env.bat` lists the installs that have the C++ x64 tools and uses `VS_INSTALL_PATH` (an installation folder), `VS_VERSION` (`17` for Visual Studio 2022, `18` for Visual Studio 2026), the x64 developer prompt it was started from, the install an existing build tree was configured with, or else the newest install. `build.bat` also takes `release` or `debug` to build only that configuration.
 
 ### Changed
+- `build.sh` builds in Release mode into `build/linux-release/`, on every core. It configured `build/` with no build type, so the library was compiled without optimization yet installed under `lib/release`, and built on one core. A `build/` tree from an earlier `build.sh` is no longer used and can be deleted.
+- `install.sh` runs `cmake --install` instead of `make install`, and stops before asking for `sudo` when the build tree has not been built.
+- `build.sh`, `build_macos.sh` and `install.sh` only pause for a key when run from a terminal outside `CI`.
 - `build.bat` uses the Ninja Multi-Config generator instead of `Visual Studio 17 2022`, keeping the `build\x64-release\Release\` layout. A tree configured by the old generator is reconfigured automatically, keeping its `vcpkg_installed`. It no longer runs `vcpkg integrate install`, which changed the machine's MSBuild integration and is not needed by CMake.
 
 ### Fixed
+- `build.sh` failed on a fresh clone: it changed into `build/` without creating it, so CMake ran against the repository root and found no `CMakeLists.txt`.
+- `build.sh`, `build_macos.sh` and `install.sh` only worked when run from the `imgui-platform-kit` folder; they now find the project from their own location.
+- `build_macos.sh` was not executable.
 - `build.bat` failed on machines with Visual Studio 2026: it always compiled with Visual Studio 2022, while vcpkg built the dependencies with the newest install, so the example and tests failed to link (`unresolved external symbol __std_rotate`). vcpkg now builds them with the same install as the project, through `VCPKG_VISUAL_STUDIO_PATH`.
 - `build.bat` only worked when run from the `imgui-platform-kit` folder; it now finds the project from its own location.
 - The install prefix is `C:\Program Files\imgui-platform-kit` again: with Ninja, CMake's default would be `C:\Program Files (x86)`. `IMGUI_PLATFORM_KIT_INSTALL_PREFIX` overrides it.
@@ -82,7 +89,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Release packaging workflow.
 - Unit tests with Catch2: window flags, colour palette, themes, parameters, log window.
 - CMake install targets with config exports for downstream `find_package` use.
-- Build and install scripts for all platforms (`build.bat`, `build.sh`, `build_macos.sh`, `install.bat`, `install.sh`).
+- Build scripts for all platforms (`build.bat`, `build.sh`, `build_macos.sh`) and install scripts for Windows and Linux (`install.bat`, `install.sh`).
 - SRV descriptor heap management for DX12 background image textures.
 - Retry logic for vcpkg dependency installation in CI.
 - `--ignore-errors unused` option for lcov to improve coverage reporting robustness.

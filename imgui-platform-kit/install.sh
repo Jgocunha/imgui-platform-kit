@@ -1,23 +1,39 @@
 #!/bin/bash
 
-# Function to check if running as root
-function check_root() {
-    if [ "$(id -u)" != "0" ]; then
-        echo "Requesting administrative privileges..."
-        sudo "$0" "$@"  # Relaunch the script with sudo
-        exit $?
+# Installs the build tree that build.sh (Linux) or build_macos.sh (macOS) produced,
+# to the prefix it was configured with (/usr/local by default).
+
+# Paths come from the script's own location, so it can be run from any folder.
+PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
+
+case "$(uname -s)" in
+    Darwin) BUILD_DIR="$PROJECT_ROOT/build/macos-release"; BUILD_SCRIPT="build_macos.sh" ;;
+    *)      BUILD_DIR="$PROJECT_ROOT/build/linux-release"; BUILD_SCRIPT="build.sh" ;;
+esac
+
+# Waits for a key before exiting, so a double-clicked script's output stays readable.
+# Skipped without a terminal and under CI, so automated runs never block on it.
+pause() {
+    if [ -t 0 ] && [ -z "$CI" ]; then
+        read -p "Press any key to continue... " -n1 -s
+        echo
     fi
 }
 
-# Check if we have root permissions, if not, acquire them.
-check_root "$@"
+# Checked before asking for a password, so a missing build fails straight away.
+if [ ! -f "$BUILD_DIR/cmake_install.cmake" ]; then
+    echo "ERROR: no build found at $BUILD_DIR. Run ./$BUILD_SCRIPT first."
+    pause
+    exit 1
+fi
 
-# Get the script's current directory
-PROJECT_ROOT="$(dirname "$(readlink -f "$0")")"
+if [ "$(id -u)" != "0" ]; then
+    echo "Requesting administrative privileges..."
+    exec sudo "$0" "$@"
+fi
 
-# Build your project 
-cd "$PROJECT_ROOT/build"
-sudo make install
+cmake --install "$BUILD_DIR"
+status=$?
 
-read -p "Press any key to continue... " -n1 -s
-exit 0
+pause
+exit $status
