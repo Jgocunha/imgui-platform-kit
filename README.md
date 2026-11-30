@@ -63,7 +63,7 @@ Included in the project are platform-specific build and install scripts to simpl
 |---|---|---|
 | Windows | `build.bat` | `install.bat` |
 | Linux | `build.sh` | `install.sh` |
-| macOS | `build_macos.sh` | — |
+| macOS | `build_macos.sh` | `install.sh` |
 
 - **Build scripts**: Compile the project. Its dependencies are declared in [`imgui-platform-kit/vcpkg.json`](imgui-platform-kit/vcpkg.json) and installed by CMake on the first configure, at the versions pinned there by `builtin-baseline`.
 - **Install scripts**: Install the built library to a specified location using CMake.
@@ -75,21 +75,25 @@ configured before `vcpkg.json` existed has vcpkg's classic mode cached, and keep
 the manifest install on every later configure.
 
 **Linux note:**
-You might have to:
-1. Create a build directory inside the project folder: `mkdir build`
-2. Set `VCPKG_ROOT` as an environment variable: `export VCPKG_ROOT="$HOME/vcpkg"` (see *Installing vcpkg* below).
-
-Before running `build.sh`.
+Set `VCPKG_ROOT` (see *Installing vcpkg* below), then build in Release mode into `build/linux-release/` and install it:
+```bash
+export VCPKG_ROOT="$HOME/vcpkg"
+./build.sh
+./install.sh
+```
 
 **macOS note:**
-The `build_macos.sh` script auto-detects your architecture and selects the correct vcpkg triplet (`arm64-osx` for Apple Silicon, `x64-osx` for Intel). Ensure `VCPKG_ROOT` is set before running:
+The `build_macos.sh` script auto-detects your architecture and selects the correct vcpkg triplet (`arm64-osx` for Apple Silicon, `x64-osx` for Intel), and builds in Release mode into `build/macos-release/`. Ensure `VCPKG_ROOT` is set before running:
 ```bash
 export VCPKG_ROOT="$HOME/vcpkg"
 ./build_macos.sh
+./install.sh
 ```
 
+On both, `install.sh` installs the build tree of the current platform to `/usr/local`, asking for `sudo`. The scripts can be run from any folder.
+
 ### Integration with Your Project
-After running the ```install.bat```, ```install.sh``` script, the ImGui Platform Kit will be installed on your system. You can then integrate it with your own projects by modifying your CMake configuration to link against the installed ImGui Platform Kit library.
+After running the ```install.bat``` or ```install.sh``` script, the ImGui Platform Kit will be installed on your system. You can then integrate it with your own projects by modifying your CMake configuration to link against the installed ImGui Platform Kit library.
 
 Here's an example snippet for a typical CMakeLists.txt that uses ImGui Platform Kit:
 

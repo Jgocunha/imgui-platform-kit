@@ -1,27 +1,35 @@
 #!/bin/bash
 
-# Set environment variables
-export PROJECT_ROOT=$(pwd)
+# Paths come from the script's own location, so it can be run from any folder.
+PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
+BUILD_DIR="$PROJECT_ROOT/build/linux-release"
+
+# Waits for a key before exiting, so a double-clicked script's output stays readable.
+# Skipped without a terminal and under CI, so automated runs never block on it.
+pause() {
+    if [ -t 0 ] && [ -z "$CI" ]; then
+        read -p "Press any key to continue... " -n1 -s
+        echo
+    fi
+}
 
 echo "VCPKG_ROOT is set to: '$VCPKG_ROOT'"
 
-# Check if the VCPKG_ROOT environment variable is set
 if [ -z "$VCPKG_ROOT" ]; then
     echo "ERROR: The environment variable VCPKG_ROOT is not set."
-    echo "Download and install VCPKG from https://github.com/microsoft/vcpkg#quick-start-windows."
-    echo "Create an environment variable VCPKG_ROOT that points to the installation directory."
-    read -p "Press any key to continue... " -n1 -s
+    echo "Download and install vcpkg from https://github.com/microsoft/vcpkg"
+    echo "Set VCPKG_ROOT to point to your vcpkg installation directory."
+    pause
     exit 1
 fi
 
 # Dependencies are declared in vcpkg.json and installed by CMake on the first configure.
 
-# Build your project 
-cd "$PROJECT_ROOT/build"
-cmake .. && make
+cmake -S "$PROJECT_ROOT" -B "$BUILD_DIR" \
+    -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+    -DCMAKE_BUILD_TYPE=Release &&
+cmake --build "$BUILD_DIR" --config Release --parallel "$(nproc)"
 status=$?
 
-# Optionally, you can run your executable here if applicable
-
-read -p "Press any key to continue... " -n1 -s
+pause
 exit $status
