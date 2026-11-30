@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `build.bat` can build with any installed Visual Studio. The new `vs-env.bat` lists the installs that have the C++ x64 tools and uses `VS_INSTALL_PATH` (an installation folder), `VS_VERSION` (`17` for Visual Studio 2022, `18` for Visual Studio 2026), the x64 developer prompt it was started from, the install an existing build tree was configured with, or else the newest install. `build.bat` also takes `release` or `debug` to build only that configuration.
 
 ### Changed
-- `build.bat` uses the Ninja Multi-Config generator instead of `Visual Studio 17 2022`, keeping the `build\x64-release\Release\` layout. A tree configured by the old generator is reconfigured automatically, keeping its `vcpkg_installed`. It no longer runs `vcpkg integrate install`, which changed the machine's MSBuild integration and is not needed by CMake.
+- `build.bat` uses the Ninja Multi-Config generator instead of `Visual Studio 17 2022`, keeping the `build\x64-release\Release\` layout. A tree configured by the old generator is reconfigured automatically, keeping its `vcpkg_installed` and the Visual Studio install it was configured with. It no longer runs `vcpkg integrate install`, which changed the machine's MSBuild integration and is not needed by CMake.
 
 ### Fixed
 - `build.bat` failed on machines with Visual Studio 2026: it always compiled with Visual Studio 2022, while vcpkg built the dependencies with the newest install, so the example and tests failed to link (`unresolved external symbol __std_rotate`). vcpkg now builds them with the same install as the project, through `VCPKG_VISUAL_STUDIO_PATH`.
