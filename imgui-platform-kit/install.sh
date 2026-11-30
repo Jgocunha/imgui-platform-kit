@@ -20,19 +20,22 @@ pause() {
     fi
 }
 
-# Checked before asking for a password, so a missing build fails straight away.
+# Checked before asking for a password, so an unconfigured build tree fails straight away.
 if [ ! -f "$BUILD_DIR/cmake_install.cmake" ]; then
-    echo "ERROR: no build found at $BUILD_DIR. Run ./$BUILD_SCRIPT first."
+    echo "ERROR: no configured build tree at $BUILD_DIR. Run ./$BUILD_SCRIPT first."
     pause
     exit 1
 fi
 
-if [ "$(id -u)" != "0" ]; then
+# Only the install runs elevated, so the pause decision stays in this process: sudo
+# resets the environment, CI included. cmake goes by its full path because sudo's
+# secure_path may not include where it is installed.
+if [ "$(id -u)" = "0" ]; then
+    cmake --install "$BUILD_DIR"
+else
     echo "Requesting administrative privileges..."
-    exec sudo "$0" "$@"
+    sudo "$(command -v cmake)" --install "$BUILD_DIR"
 fi
-
-cmake --install "$BUILD_DIR"
 status=$?
 
 pause

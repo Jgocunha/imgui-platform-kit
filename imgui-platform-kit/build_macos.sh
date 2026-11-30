@@ -39,7 +39,7 @@ cmake -S "$PROJECT_ROOT" -B "$BUILD_DIR" \
     -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
     -DVCPKG_TARGET_TRIPLET="$VCPKG_TRIPLET" \
     -DCMAKE_BUILD_TYPE=Release &&
-cmake --build "$BUILD_DIR" --parallel "$(sysctl -n hw.logicalcpu)"
+cmake --build "$BUILD_DIR" --config Release --parallel "$(sysctl -n hw.logicalcpu)"
 status=$?
 
 pause

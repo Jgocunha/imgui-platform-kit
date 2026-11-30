@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `build.sh` builds in Release mode into `build/linux-release/`, on every core. It configured `build/` with no build type, so the library was compiled without optimization yet installed under `lib/release`, and built on one core. A `build/` tree from an earlier `build.sh` is no longer used and can be deleted.
-- `install.sh` runs `cmake --install` instead of `make install`, and stops before asking for `sudo` when the build tree has not been built.
+- `install.sh` runs `cmake --install` instead of `make install`, and stops before asking for `sudo` when the build tree has not been configured. Only `cmake --install` runs under `sudo`, instead of the whole script.
 - `build.sh`, `build_macos.sh` and `install.sh` only pause for a key when run from a terminal outside `CI`.
 - `build.bat` uses the Ninja Multi-Config generator instead of `Visual Studio 17 2022`, keeping the `build\x64-release\Release\` layout. A tree configured by the old generator is reconfigured automatically, keeping its `vcpkg_installed`. It no longer runs `vcpkg integrate install`, which changed the machine's MSBuild integration and is not needed by CMake.
 
