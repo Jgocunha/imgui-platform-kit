@@ -39,7 +39,8 @@ namespace imgui_kit
 	 * @brief Geometry and title of the top-level platform window.
 	 *
 	 * A non-positive width or height (e.g. the default @c -1) is replaced with
-	 * the resolution of the active monitor.
+	 * the resolution of the active monitor. On Linux and macOS, pass explicit
+	 * positive width and height when no display is available.
 	 */
 	struct WindowParameters
 	{

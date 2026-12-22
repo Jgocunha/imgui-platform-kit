@@ -37,6 +37,28 @@ TEST_CASE("WindowParameters: default startPos is (0, 0)", "[parameters][window]"
     CHECK(p.startPosY == 0);
 }
 
+#if defined(__linux__)
+TEST_CASE("WindowParameters: headless auto-size suggests explicit dimensions", "[parameters][window][headless]")
+{
+    if (fs::exists(defaultWindowParametersFilename))
+        SKIP("Saved window dimensions would bypass the monitor query.");
+
+    if (glfwInit())
+    {
+        glfwTerminate();
+        SKIP("GLFW can reach a display.");
+    }
+
+    const auto hint = Catch::Matchers::ContainsSubstring(
+        "Pass explicit positive width and height to WindowParameters.");
+    REQUIRE_THROWS_WITH(WindowParameters("Headless"), hint);
+    REQUIRE_THROWS_WITH(WindowParameters("Headless", 800), hint);
+
+    const WindowParameters explicitSize("Headless", 800, 600);
+    CHECK(explicitSize.width == 800);
+    CHECK(explicitSize.height == 600);
+}
+#endif
 
 TEST_CASE("WindowParameters: save creates a file", "[parameters][window][io]")
 {

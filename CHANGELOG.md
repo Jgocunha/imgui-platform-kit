@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `build.bat` uses the Ninja Multi-Config generator instead of `Visual Studio 17 2022`, keeping the `build\x64-release\Release\` layout. A tree configured by the old generator is reconfigured automatically, keeping its `vcpkg_installed`. It no longer runs `vcpkg integrate install`, which changed the machine's MSBuild integration and is not needed by CMake.
 
 ### Fixed
+- On Linux and macOS, `WindowParameters` now explains how to bypass automatic monitor sizing when GLFW cannot determine the display resolution.
 - `build.sh` failed on a fresh clone: it changed into `build/` without creating it, so CMake ran against the repository root and found no `CMakeLists.txt`.
 - `build.sh`, `build_macos.sh` and `install.sh` only worked when run from the `imgui-platform-kit` folder; they now find the project from their own location.
 - `build_macos.sh` was not executable.

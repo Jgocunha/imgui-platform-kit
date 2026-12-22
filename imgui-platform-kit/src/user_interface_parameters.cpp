@@ -32,17 +32,20 @@ namespace imgui_kit
 		if (this->width <= 0 || this->height <= 0)
 		{
 			if (!glfwInit())
-				throw std::runtime_error("Failed to initialize GLFW.");
+				throw std::runtime_error("Failed to initialize GLFW for the primary monitor query. "
+					"Pass explicit positive width and height to WindowParameters.");
 
 			// Get the primary monitor
 			GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor();
 			if (primaryMonitor == nullptr)
-				throw std::runtime_error("Failed to get the primary monitor.");
+				throw std::runtime_error("Failed to get the primary monitor. "
+					"Pass explicit positive width and height to WindowParameters.");
 
 			// Get the current video mode of the monitor
 			const GLFWvidmode* mode = glfwGetVideoMode(primaryMonitor);
 			if (mode == nullptr)
-				throw std::runtime_error("Failed to get the video mode of the primary monitor.");
+				throw std::runtime_error("Failed to get the video mode of the primary monitor. "
+					"Pass explicit positive width and height to WindowParameters.");
 
 			// Set width and height to the monitor's resolution if they were invalid
 			this->width = mode->width;
