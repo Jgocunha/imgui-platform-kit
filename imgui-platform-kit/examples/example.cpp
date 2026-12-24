@@ -30,8 +30,10 @@ int main(int argc, char* argv[])
 		const StyleParameters styleParameters(Theme::Windark, backgroundColor);
 		#ifdef _WIN32
 		const IconParameters iconParameters(std::string(PROJECT_DIR) + "/resources/icons/icon.ico");
-		#elif defined(__linux__) || defined(__APPLE__)
+		#elif defined(__linux__)
 		const IconParameters iconParameters(std::string(PROJECT_DIR) + "/resources/icons/icon.png");
+		#else
+		const IconParameters iconParameters{};
 		#endif
 		const BackgroundImageParameters backgroundImageParameters(std::string(PROJECT_DIR) + "/resources/images/logo-bg.png");
 

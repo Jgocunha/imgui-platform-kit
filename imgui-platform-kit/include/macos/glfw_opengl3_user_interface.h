@@ -63,8 +63,8 @@ namespace imgui_kit
      *
      * Same public API as the documented Windows variant: initialize(),
      * render(), shutdown(), isShutdownRequested() and addWindow().
-     * @note Setting a window icon is a no-op on macOS (GLFW limitation);
-     * the application icon comes from the app bundle instead.
+     * @note GLFW does not support window icons on macOS. A non-empty icon
+     * path logs a startup warning; set the Dock icon via the app bundle instead.
      */
     class UserInterface
     {
@@ -81,8 +81,8 @@ namespace imgui_kit
 
         /**
          * @brief Creates the GLFW window and OpenGL context, sets up the ImGui and
-         * ImPlot contexts, and applies the configured style, fonts, icon and
-         * background image.
+         * ImPlot contexts, and applies the configured style, fonts and
+         * background image. A non-empty window icon path logs a warning.
          *
          * Must be called once before render().
          * @throws std::runtime_error if GLFW cannot be initialized (for example,

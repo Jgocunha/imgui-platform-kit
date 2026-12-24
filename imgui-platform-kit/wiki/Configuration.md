@@ -94,13 +94,15 @@ IconParameters(std::string path = "", int width = 0, int height = 0);
 
 - **Windows**: use `.ico` files
 - **Linux**: use `.png` files
-- **macOS**: `glfwSetWindowIcon` is silently ignored — the icon has no visual effect
+- **macOS**: GLFW does not support window icons. Leave the path empty; a non-empty path logs a startup warning. Set the Dock icon through the app bundle (`.icns` in `Contents/Resources`, `CFBundleIconFile` in `Info.plist`).
 
 ```cpp
 #ifdef _WIN32
-IconParameters icon(PROJECT_DIR + "/resources/icons/icon.ico");
+IconParameters icon(std::string(PROJECT_DIR) + "/resources/icons/icon.ico");
+#elif defined(__linux__)
+IconParameters icon(std::string(PROJECT_DIR) + "/resources/icons/icon.png");
 #else
-IconParameters icon(PROJECT_DIR + "/resources/icons/icon.png");
+IconParameters icon{};
 #endif
 ```
 
