@@ -138,20 +138,11 @@ namespace imgui_kit
 
     void UserInterface::loadIcon() const
     {
-        // glfwSetWindowIcon is a no-op on macOS; the app icon is set via the app bundle
-        int width, height, channels;
-        unsigned char* data = stbi_load(parameters.iconParameters.path.c_str(),
-        &width, &height, &channels, 4);
+        if (parameters.iconParameters.path.empty()) return;
 
-        if (data) {
-            GLFWimage image;
-            image.width = width;
-            image.height = height;
-            image.pixels = data;
-
-            glfwSetWindowIcon(window, 1, &image);
-            stbi_image_free(data);
-        }
+        std::cerr << "[imgui_kit] IconParameters.path is ignored on macOS: GLFW does not "
+                     "support window icons. Set the Dock icon through the app bundle "
+                     "instead (.icns in Contents/Resources, CFBundleIconFile in Info.plist).\n";
     }
 
     void UserInterface::loadFont()
